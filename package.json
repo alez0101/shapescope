@@ -1,0 +1,28 @@
+{
+  "name": "shapescope",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A kaleidoscope for kids: phones and tablets build a picture from shapes, and a TV or projector shows it as a mirrored floor or kaleidoscope.",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node tests/e2e.mjs"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "qrcode": "^1.5.4",
+    "ws": "^8.23.1"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/alez0101/shapescope.git"
+  },
+  "homepage": "https://scope.alexgreimann.com",
+  "author": "Alex Greimann (https://alexgreimann.com)",
+  "devDependencies": {
+    "playwright": "^1.65.1"
+  }
+}

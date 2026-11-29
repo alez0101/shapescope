@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Shapescope · big screen</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="/icon.svg">
+</head>
+<body class="show">
+<canvas id="cv"></canvas>
+<div id="hud">
+  <button id="fs">⛶ Full screen (F)</button>
+  <button id="hideJoin">QR (Q)</button>
+  <button id="poster">📸 Poster (P)</button>
+  <button id="rec">⏺ Record 10 s (R)</button>
+</div>
+<div id="join" title="Click to make bigger or smaller">
+  <img id="qr" alt="QR code to join">
+  <div>
+    <div class="t1">Scan to join, or go to</div>
+    <div class="t2" id="url"></div>
+    <div class="code" id="code"></div>
+  </div>
+</div>
+<div id="target" hidden>
+  <div class="tt">Can you make this?</div>
+  <canvas id="targetCv" width="360" height="360"></canvas>
+  <div class="gameDots" id="tDots"></div>
+</div>
+<div id="yay" hidden>🎉 You did it!</div>
+<div id="asks">
+  <button id="askSound" hidden>🔈 Click anywhere for sound</button>
+  <button id="askMic" hidden>🎤 Click to let me listen to the music</button>
+</div>
+<div id="who"></div>
+<div id="recDot" hidden>● REC</div>
+<script type="module" src="/show.js"></script>
+</body>
+</html>

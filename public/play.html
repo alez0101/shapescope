@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#26262e">
+<title>Shapescope · build</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="/icon.svg">
+<link rel="apple-touch-icon" href="/icon.svg">
+</head>
+<body class="play">
+<header>
+  <span class="logo"><b>Shape</b>scope</span>
+  <span class="pill" id="room">····</span>
+  <span class="dot" id="dot" title="connection"></span>
+  <span class="who" id="peers"></span>
+  <span class="corner" id="corner" hidden></span>
+  <span class="sp"></span>
+  <button id="previewBtn" title="See the kaleidoscope">👁 <span class="lbl">Preview</span></button>
+  <button id="lockBtn" class="lock" title="Grown-up settings">🔒</button>
+</header>
+<main>
+  <section id="palette" aria-label="Shapes"></section>
+  <section id="stageWrap"><canvas id="stage"></canvas></section>
+  <section id="side">
+    <div class="group game" id="gameCard" hidden>
+      <h3>🎯 Copy the picture</h3>
+      <p id="gameMsg">Put the right shapes on the outlines!</p>
+      <div class="gameDots" id="gameDots"></div>
+      <button id="nextLevel" class="big" hidden>⭐ Next picture</button>
+    </div>
+    <div class="group"><h3>Color</h3><div class="grid" id="colors"></div></div>
+    <div class="group"><h3>Selected shape</h3>
+      <div class="grid" id="tools">
+        <button data-act="rotl" title="Turn left">↺</button>
+        <button data-act="smaller" title="Smaller">－</button>
+        <button data-act="rotr" title="Turn right">↻</button>
+        <button data-act="dance" title="Make it dance" id="danceBtn">💃</button>
+        <button data-act="bigger" title="Bigger">＋</button>
+        <button data-act="del" title="Delete">🗑</button>
+        <button data-act="copy" title="Copy" class="adv-only">⧉ Copy</button>
+      </div>
+    </div>
+    <div class="group"><h3>Big screen</h3>
+      <div class="grid" id="modes"></div>
+      <div class="adv-only advgroup">
+        <div class="seg" id="motion"></div>
+        <div class="seg" id="zoom"></div>
+        <div class="grid" id="bgs"></div>
+      </div>
+    </div>
+    <div class="actions">
+      <button id="undo">↩ Undo</button>
+      <button id="surprise">✨ Surprise</button>
+    </div>
+
+    <div class="group adv-only grownup">
+      <h3>🔓 Grown-up settings</h3>
+      <div class="toggles">
+        <button class="tog" data-set="sound">🔊 Big-screen sound</button>
+        <button class="tog" data-set="music">🎤 Dance to music</button>
+        <button class="tog" data-set="zones">🧩 A corner for each kid</button>
+        <button class="tog" id="localSound">🔈 Sound on this device</button>
+      </div>
+      <h3>✏️ Drawing brush</h3>
+      <div class="seg" id="brush"></div>
+      <h3>🎯 Copy game</h3>
+      <div class="seg" id="gameBtns"></div>
+      <h3>⭐ Gallery</h3>
+      <div class="seg"><button id="saveGallery">⭐ Save this picture</button><button id="savePng">📸 Save image</button></div>
+      <div class="gallery" id="gallery"></div>
+      <div class="seg"><button id="clear">🧽 Clear all</button></div>
+    </div>
+
+    <p class="credit"><button class="suggest" data-suggest>💡 Suggest an idea</button><br>Made by <a href="https://alexgreimann.com" target="_blank" rel="noopener">Alex Greimann</a></p>
+  </section>
+</main>
+
+<div id="preview" hidden><canvas></canvas><p>Tap anywhere to go back</p></div>
+
+<div id="gate" class="modal" hidden>
+  <div class="card">
+    <h2>Grown-ups only</h2>
+    <p>What is <b id="gateQ">? + ?</b> ?</p>
+    <div class="answer" id="gateA">&nbsp;</div>
+    <div class="pad" id="gatePad"></div>
+    <button id="gateCancel" class="cancel">Never mind</button>
+  </div>
+</div>
+
+<div id="toast" hidden></div>
+<input type="file" id="photoInput" accept="image/*" hidden>
+<script type="module" src="/play.js"></script>
+<script type="module" src="/suggest.js"></script>
+</body>
+</html>
