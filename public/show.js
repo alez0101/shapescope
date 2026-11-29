@@ -37,17 +37,29 @@ connect(room, 'show', (m) => {
 }, (ok) => { if (!ok) $('who').textContent = 'reconnecting…'; });
 
 // ---- sound + microphone ----------------------------------------------------
-let mic = null, level = 0;
+let mic = null, micErr = '', level = 0, musicSpin = 0;
+const ASK_MIC = '🎤 Click to let me listen to the music';
 async function startMic() {
-  try { mic = await micLevel(); } catch { mic = null; }
+  micErr = '';
+  $('askMic').textContent = '🎤 Starting the microphone…';
+  try { mic = await micLevel(); } catch (e) { mic = null; micErr = e.message; }
   refresh();
 }
 function refresh() {
   autoJoinCard();
   $('askSound').hidden = !(state.sound && isLocked());
+  if (state.music !== 'mic' && mic) { mic.stop(); mic = null; level = 0; micErr = ''; }
   $('askMic').hidden = !(state.music === 'mic' && !mic);
-  if (state.music !== 'mic' && mic) { mic.stop(); mic = null; level = 0; }
+  $('askMic').textContent = micErr ? '🎤 ' + micErr : ASK_MIC;
+  $('askMic').classList.toggle('err', !!micErr);
+  $('micMeter').hidden = !mic;
   paintTarget();
+}
+// Live meter so you can see the big screen is hearing the music.
+const bars = [...document.querySelectorAll('#micMeter i')];
+function paintMeter(beat) {
+  bars.forEach((b, i) => b.classList.toggle('on', level > (i + 0.5) / bars.length));
+  $('micMeter').classList.toggle('beat', beat > 0.6);
 }
 addEventListener('pointerdown', () => { unlock(); setTimeout(refresh, 100); }, { capture: true });
 addEventListener('keydown', () => { unlock(); setTimeout(refresh, 100); }, { capture: true });
@@ -97,14 +109,20 @@ function frame(ts) {
   const W = Math.round(innerWidth * d), H = Math.round(innerHeight * d);
   if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; dirty = true; }
   const t = ts / 1000;
-  if (mic) level = mic.get();
+  const dt = Math.min(0.1, t - (frame.last ?? t)); frame.last = t;
+  if (mic) {
+    const m = mic.get();
+    level = Math.min(1, m.level * 0.75 + m.beat * 0.45);
+    musicSpin += dt * level * 1.4; // louder music turns the picture faster
+    paintMeter(m.beat);
+  }
   const anim = isAnimated(state) || level > 0.01;
   if (dirty || anim) {
     drawTile(tile.getContext('2d'), state, S, t, level);
     src = buildSource(tile, state.mode);
   }
   if (dirty || anim || state.motion !== 'still' || confetti.length || recording) {
-    renderScene(ctx, src, S, state, W, H, t, level);
+    renderScene(ctx, src, S, state, W, H, t, level, mic ? musicSpin : 0);
     if (confetti.length) drawConfetti(ctx);
   }
   dirty = false;

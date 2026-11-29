@@ -36,7 +36,9 @@ answer yet.  The unlock is remembered per device.
   (still, drift, spin), zoom, and background.
 - 📷 Photos become round pieces.
 - ✏️ Finger drawing.
-- 🎤 Dance to music: the big screen listens through its microphone and pulses along.
+- 🎤 Dance to music: the big screen listens through its microphone and pulses and spins with the beat.
+  It calibrates itself to the room, shows a small level meter, and explains what to do if the
+  microphone is blocked or missing.
 - 🧩 A corner for each kid: each device gets its own quarter of the tile, enforced by the server.
 - 🎯 A copy-the-picture game with outlines to fill in, and confetti when it's solved.
 - ⭐ A shared gallery, 📸 PNG export, and Clear all.
@@ -98,8 +100,8 @@ scope.alexgreimann.com.  Change them if you host your own copy.
 
 `tests/e2e.mjs` starts a throwaway server and drives a big screen, an iPad, and a phone
 together: simple mode, the grown-up gate (wrong answer, then right), drawing, photos, dancing
-shapes, the gallery, corners with a second device, the copy game through to the win, the
-suggestion form and its rate limit, the poster download, and the video page.  Any page error
+shapes, the gallery, corners with a second device, the copy game through to the win, music mode
+(a clear message with no microphone, and a meter that reacts with one), the suggestion form and its rate limit, the poster download, and the video page.  Any page error
 fails the run.
 
 ## Still open

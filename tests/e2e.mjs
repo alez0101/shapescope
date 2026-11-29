@@ -120,6 +120,24 @@ try {
   const saved = fs.readFileSync(path.join(DATA_DIR, 'suggestions.jsonl'), 'utf8').trim().split('\n').map(JSON.parse);
   check('suggestion saved with device type', saved[0].text === 'Test suggestio' && saved[0].device.startsWith('iPad'));
 
+  // Music mode: no microphone gives a clear message instead of failing silently
+  await ipad.click('.tog[data-set=music]'); await show.waitForTimeout(400);
+  check('music mode asks the big screen to listen', await show.locator('#askMic').isVisible());
+  await show.click('#askMic'); await show.waitForTimeout(1200);
+  check('missing microphone is explained', /microphone/i.test(await show.textContent('#askMic')) && await show.locator('#askMic.err').count() === 1);
+  // ...and with a (fake, beeping) microphone the meter reacts and the prompt goes away
+  const micBrowser = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
+  try {
+    const ms = await (await micBrowser.newContext({ viewport: { width: 1280, height: 720 }, permissions: ['microphone'] })).newPage(); watch(ms, 'mic show');
+    await ms.goto(`${BASE}/show?room=${R}`); await ms.waitForTimeout(500);
+    await ms.click('#askMic'); await ms.waitForTimeout(2500);
+    const bars = [];
+    for (let i = 0; i < 30; i++) { bars.push(await ms.evaluate(() => document.querySelectorAll('#micMeter i.on').length)); await ms.waitForTimeout(100); }
+    check('microphone starts and the meter shows', await ms.locator('#micMeter').isVisible() && !(await ms.locator('#askMic').isVisible()));
+    check('meter reacts to sound', Math.max(...bars) >= 2, `bars seen: ${[...new Set(bars)].sort().join(',')}`);
+  } finally { await micBrowser.close(); }
+  await ipad.click('.tog[data-set=music]');
+
   // Video page + byte ranges
   const vid = await (await browser.newContext({ ...devices['iPhone 13'] })).newPage(); watch(vid, 'video');
   await vid.goto(`${BASE}/video`);

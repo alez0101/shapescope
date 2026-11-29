@@ -72,7 +72,7 @@ export function animate(s, t, level = 0) {
     case 'orbit': x += 0.05 * Math.cos(t * 1.6 + ph); y += 0.05 * Math.sin(t * 1.6 + ph); break;
     case 'wobble': r += 0.45 * Math.sin(t * 2.6 + ph); break;
   }
-  if (level) z *= 1 + level * 0.4;
+  if (level) z *= 1 + level * 0.5;
   return { ...s, x, y, r, s: z };
 }
 export const isAnimated = (state) => state.shapes.some((s) => s.m);
@@ -209,11 +209,12 @@ export function buildSource(tile, mode) {
 const ZOOM = { s: 0.2, m: 0.32, l: 0.55 };
 
 // Paint the whole scene. t = seconds (for motion), level = music 0..1.
-export function renderScene(ctx, src, tileSize, state, W, H, t, level = 0) {
-  const tilePx = Math.min(W, H) * (ZOOM[state.zoom] || 0.32) * (1 + level * 0.12);
+// extraSpin = radians of turn added by the music, so the picture spins faster when it's loud.
+export function renderScene(ctx, src, tileSize, state, W, H, t, level = 0, extraSpin = 0) {
+  const tilePx = Math.min(W, H) * (ZOOM[state.zoom] || 0.32) * (1 + level * 0.22);
   const k = tilePx / tileSize;
   const drift = state.motion === 'drift' ? t * tilePx * 0.12 : 0;
-  const spin = (state.motion === 'spin' ? t * 0.12 : state.motion === 'drift' ? t * 0.03 : 0) + level * 0.08;
+  const spin = (state.motion === 'spin' ? t * 0.12 : state.motion === 'drift' ? t * 0.03 : 0) + extraSpin;
   const pat = ctx.createPattern(src, 'repeat');
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -224,7 +225,7 @@ export function renderScene(ctx, src, tileSize, state, W, H, t, level = 0) {
   if (!n) {
     pat.setTransform(new DOMMatrix().translate(drift, drift * 0.6).scale(k));
     ctx.translate(W / 2, H / 2);
-    if (state.motion === 'spin' || level) ctx.rotate(spin);
+    if (state.motion === 'spin' || extraSpin) ctx.rotate(spin);
     ctx.fillStyle = pat;
     const R = Math.hypot(W, H);
     ctx.fillRect(-R, -R, 2 * R, 2 * R);

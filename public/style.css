@@ -193,3 +193,15 @@ body.play:not(.adv) .adv-only { display: none !important; }
 .home .vidlink { display: inline-block; margin: -14px 0 24px; font-weight: 800; color: var(--yellow); text-decoration: none; font-size: 18px; }
 @media (max-width: 760px) { .vid .vidrow { grid-template-columns: 1fr; } .vid video { max-width: 420px; margin: 0 auto; } }
 .home { place-items: start center; } /* tall pages must not centre past the top edge */
+
+/* microphone meter + friendly mic errors on the big screen */
+#micMeter { position: fixed; z-index: 3; left: 3vmin; top: 3vmin; display: flex; align-items: flex-end; gap: 0.5vmin; background: #000a;
+  padding: 1vmin 1.4vmin; border-radius: 999px; transition: transform 0.1s; }
+#micMeter span { font-size: 2.4vmin; margin-right: 0.4vmin; }
+#micMeter i { width: 0.8vmin; border-radius: 0.4vmin; background: #fff3; }
+#micMeter i:nth-of-type(1) { height: 1.2vmin; } #micMeter i:nth-of-type(2) { height: 1.8vmin; } #micMeter i:nth-of-type(3) { height: 2.4vmin; }
+#micMeter i:nth-of-type(4) { height: 3vmin; } #micMeter i:nth-of-type(5) { height: 3.6vmin; }
+#micMeter i.on { background: var(--lime); }
+#micMeter.beat { transform: scale(1.15); }
+#askMic.err { border-color: #ff9a3f; max-width: 70vw; white-space: normal; text-align: left; }
+.show:not(.idle) #micMeter { top: 10vmin; } /* stay clear of the buttons while they show */
