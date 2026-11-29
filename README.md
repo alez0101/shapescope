@@ -106,9 +106,9 @@ fails the run.
 
 ## Still open
 
-It has not been tested by real kids on a real iPad yet, including the camera, two-finger
-gestures, and sound through a TV.  It runs on one small server and has not been tested with a
-crowd.
+Tested at home on real devices in November 2026: everything worked except the music mode,
+which was rebuilt the same day (self-calibrating loudness, beat detection, a level meter, and
+clear microphone messages).  It runs on one small server and has not been tested with a crowd.
 
 ## License
 
