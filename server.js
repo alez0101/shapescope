@@ -19,7 +19,7 @@ const MAX_ROOMS = 300;
 const ROOM_TTL = 30 * 24 * 3600 * 1000;
 const ROOM_RE = /^[A-Z0-9]{3,8}$/;
 
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.txt': 'text/plain; charset=utf-8', '.mp4': 'video/mp4', '.jpg': 'image/jpeg' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.txt': 'text/plain; charset=utf-8', '.mp4': 'video/mp4', '.jpg': 'image/jpeg', '.xml': 'application/xml; charset=utf-8' };
 const ROUTES = { '/': 'index.html', '/play': 'play.html', '/show': 'show.html', '/video': 'video.html' };
 
 // ---- rooms -------------------------------------------------------------
@@ -204,8 +204,11 @@ async function suggest(req) {
 // ---- http --------------------------------------------------------------
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
-  const reply = (code, type, body) => {
-    res.writeHead(code, { 'Content-Type': type, 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex' });
+  // Static pages may be indexed (each page's own meta tag decides); API, QR and error replies never are.
+  const reply = (code, type, body, indexable = false) => {
+    const head = { 'Content-Type': type, 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff' };
+    if (!indexable) head['X-Robots-Tag'] = 'noindex';
+    res.writeHead(code, head);
     res.end(body);
   };
   if (url.pathname === '/healthz') return reply(200, 'text/plain', 'ok');
@@ -227,13 +230,13 @@ const server = http.createServer(async (req, res) => {
   if (!full.startsWith(PUB + path.sep) || !fs.existsSync(full) || !fs.statSync(full).isFile()) return reply(404, 'text/plain', 'not found');
   const type = MIME[path.extname(full)] || 'application/octet-stream';
   if (path.extname(full) === '.mp4') return sendVideo(req, res, full, type);
-  reply(200, type, fs.readFileSync(full));
+  reply(200, type, fs.readFileSync(full), true);
 });
 
 // Video with byte-range support: iPhone and iPad Safari won't play without it.
 function sendVideo(req, res, file, type) {
   const size = fs.statSync(file).size;
-  const head = { 'Content-Type': type, 'Accept-Ranges': 'bytes', 'Cache-Control': 'public, max-age=3600', 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex' };
+  const head = { 'Content-Type': type, 'Accept-Ranges': 'bytes', 'Cache-Control': 'public, max-age=3600', 'X-Content-Type-Options': 'nosniff' };
   const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
   if (!m) { res.writeHead(200, { ...head, 'Content-Length': size }); return fs.createReadStream(file).pipe(res); }
   let start = m[1] === '' ? size - Number(m[2]) : Number(m[1]);
